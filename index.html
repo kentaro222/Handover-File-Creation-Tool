@@ -153,7 +153,7 @@ body{padding:8px}
         行頭で <kbd>Backspace</kbd> 前の行へ戻る
       </div>
 
-      <div class="help">箇条書きは「￭」「￮」「✦」の3種類です。「・」「・・」「・・・」「・-」「・・-」「・・・-」の記法は、貼り付け時だけ自動変換します。1行だけの貼り付けにも対応します。直接入力した「・」はそのまま文字として残ります。 「・形式でコピー」で同じ記法に戻せます。記号なしのインデント行は「・- / ・・- / ・・・-」で表します。複数行を貼り付けた場合は自動で別行に分かれます。「本文」はインデントなしです。Enterは第0階層の記号なし行に戻ります。編集内容はこのブラウザ内に自動保存されます。「バックアップ」は別ファイルとして保存できます。</div>
+      <div class="help">箇条書きは「￭」「￮」「✦」の3種類です。「、」「、、」「、、、」「、。」「、、。」「、、、。」の記法は、貼り付け時だけ自動変換します。1行だけの貼り付けにも対応します。直接入力した「、」はそのまま文字として残ります。 「、形式でコピー」で同じ記法に戻せます。記号なしのインデント行は「・- / ・・- / ・・・-」で表します。複数行を貼り付けた場合は自動で別行に分かれます。「本文」はインデントなしです。Enterは第0階層の記号なし行に戻ります。編集内容はこのブラウザ内に自動保存されます。「バックアップ」は別ファイルとして保存できます。</div>
 
       <div class="toolbar">
         <div class="toolbar-primary">
@@ -192,7 +192,7 @@ body{padding:8px}
 
       <div class="actions">
         <button class="action primary" id="downloadBtn">Wordで保存</button>
-        <button class="action secondary" id="copyDotTextBtn">・形式でコピー</button>
+        <button class="action secondary" id="copyDotTextBtn">、形式でコピー</button>
         <button class="action secondary" id="importBtn">Wordを開く</button>
         <button class="action secondary" id="backupBtn">バックアップ</button>
         <button class="action secondary" id="restoreBtn">復元</button>
@@ -540,17 +540,17 @@ editor.addEventListener('mouseup',saveEditorSelection);
 function parsePastedLine(text){
   let type='plain', level=0, marker='small-square', body=text;
 
-  if(body.startsWith('・・・-')){
+  if(body.startsWith('、、、。')){
     type='continue'; level=2; marker='star'; body=body.slice(4).replace(/^[ 　]/,'');
-  }else if(body.startsWith('・・-')){
+  }else if(body.startsWith('、、。')){
     type='continue'; level=1; marker='circle'; body=body.slice(3).replace(/^[ 　]/,'');
-  }else if(body.startsWith('・-')){
+  }else if(body.startsWith('、。')){
     type='continue'; level=0; marker='small-square'; body=body.slice(2).replace(/^[ 　]/,'');
-  }else if(body.startsWith('・・・')){
+  }else if(body.startsWith('、、、')){
     type='bullet'; level=2; marker='star'; body=body.slice(3).replace(/^[ 　]/,'');
-  }else if(body.startsWith('・・')){
+  }else if(body.startsWith('、、')){
     type='bullet'; level=1; marker='circle'; body=body.slice(2).replace(/^[ 　]/,'');
-  }else if(body.startsWith('・')){
+  }else if(body.startsWith('、')){
     type='bullet'; level=0; marker='small-square'; body=body.slice(1).replace(/^[ 　]/,'');
   }
 
@@ -564,7 +564,7 @@ editor.addEventListener('paste',e=>{
   const plain=(e.clipboardData || window.clipboardData)?.getData('text/plain');
   if(plain==null)return;
 
-  // 貼り付け時だけ ・ / ・・ / ・・・ / ・- / ・・- / ・・・- を解釈する。
+  // 貼り付け時だけ 、 / 、、 / 、、、 / 、。 / 、、。 / 、、、。 を解釈する。
   // 1行貼り付けでも複数行貼り付けでも同じ。
   e.preventDefault();
 
@@ -753,7 +753,7 @@ document.getElementById('todayTitleBtn').addEventListener('mousedown',e=>{
 });
 
 
-const STORAGE_KEY='stageHandoverEditorState_v18';
+const STORAGE_KEY='stageHandoverEditorState_v19';
 let isRestoring=false;
 let saveTimer=null;
 
@@ -784,7 +784,7 @@ function saveStateNow(){
   if(isRestoring)return;
   try{
     localStorage.setItem(STORAGE_KEY,JSON.stringify({
-      version:18,
+      version:19,
       title:titleInput.value,
       rows:dataRows(),
       savedAt:new Date().toISOString()
@@ -946,8 +946,8 @@ async function importDocx(file){
 
 function dotPrefixForRow(row){
   if(row.type==='plain')return '';
-  const dots='・'.repeat(Math.max(1,Math.min(3,row.level+1)));
-  return row.type==='continue' ? dots+'-' : dots;
+  const commas='、'.repeat(Math.max(1,Math.min(3,row.level+1)));
+  return row.type==='continue' ? commas+'。' : commas;
 }
 
 function exportDotText(){
@@ -990,7 +990,7 @@ function backupFilename(){
 function exportBackup(){
   const state={
     app:'stage-handover-editor',
-    version:18,
+    version:19,
     title:titleInput.value,
     rows:dataRows(),
     savedAt:new Date().toISOString()
