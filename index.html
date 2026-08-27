@@ -261,7 +261,7 @@ body{padding:6px}
         行頭で <kbd>Backspace</kbd> 前の行へ戻る
       </div>
 
-      <div class="help">箇条書きは「￭」「￮」「✦」の3種類です。「、」「、、」「、、、」「、。」「、、。」「、、、。」の記法は、貼り付け時だけ自動変換します。1行だけの貼り付けにも対応します。直接入力した「、」はそのまま文字として残ります。 「、形式でコピー」で同じ記法に戻せます。記号なしのインデント行は「・- / ・・- / ・・・-」で表します。複数行を貼り付けた場合は自動で別行に分かれます。「本文」はインデントなしです。Enterは第0階層の記号なし行に戻ります。編集内容はこのブラウザ内に自動保存されます。「バックアップ」は別ファイルとして保存できます。</div>
+      <div class="help">箇条書きは「￭」「￮」「✦」の3種類です。貼り付け時は「、」「、、」「、、、」を箇条書きとして解釈します。「、。」「、、。」「、、、。」は、それぞれ同じインデント位置のまま記号なしとして解釈します。直接入力した「、」はそのまま文字として残ります。「、形式でコピー」で同じ記法に戻せます。記号なしのインデント行は「」で表します。複数行を貼り付けた場合は自動で別行に分かれます。「本文」はインデントなしです。Enterは第0階層の記号なし行に戻ります。編集内容はこのブラウザ内に自動保存されます。「バックアップ」は別ファイルとして保存できます。</div>
 
       <div class="toolbar">
         <div class="toolbar-primary">
@@ -648,6 +648,7 @@ editor.addEventListener('mouseup',saveEditorSelection);
 function parsePastedLine(text){
   let type='plain', level=0, marker='small-square', body=text;
 
+  // 「。」付き = そのインデント位置で記号なし
   if(body.startsWith('、、、。')){
     type='continue'; level=2; marker='star'; body=body.slice(4).replace(/^[ 　]/,'');
   }else if(body.startsWith('、、。')){
@@ -861,7 +862,7 @@ document.getElementById('todayTitleBtn').addEventListener('mousedown',e=>{
 });
 
 
-const STORAGE_KEY='stageHandoverEditorState_v20';
+const STORAGE_KEY='stageHandoverEditorState_v21';
 let isRestoring=false;
 let saveTimer=null;
 
@@ -892,7 +893,7 @@ function saveStateNow(){
   if(isRestoring)return;
   try{
     localStorage.setItem(STORAGE_KEY,JSON.stringify({
-      version:20,
+      version:21,
       title:titleInput.value,
       rows:dataRows(),
       savedAt:new Date().toISOString()
@@ -1098,7 +1099,7 @@ function backupFilename(){
 function exportBackup(){
   const state={
     app:'stage-handover-editor',
-    version:20,
+    version:21,
     title:titleInput.value,
     rows:dataRows(),
     savedAt:new Date().toISOString()
