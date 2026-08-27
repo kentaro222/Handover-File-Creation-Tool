@@ -65,7 +65,115 @@ body{margin:0;padding:20px}
 .tip{background:#f7f7f8;border:1px solid #e1e2e5;border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:12px;line-height:1.65;color:#555}
 kbd{font:11px inherit;border:1px solid #c8cbd0;border-bottom-width:2px;border-radius:4px;padding:1px 5px;background:#fff}
 @media(max-width:820px){
-body{padding:8px}
+html,body{max-width:100%;overflow-x:hidden}
+body{padding:6px}
+.app{width:100%;max-width:100%;margin:0;overflow:hidden}
+.main{grid-template-columns:1fr;min-width:0}
+.pane{padding:14px 12px;min-width:0;overflow:hidden}
+.pane+.pane{border-left:0;border-top:1px solid #e8e9ec}
+.page{aspect-ratio:auto;min-height:520px}
+
+.title-row{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:6px;
+  width:100%;
+  min-width:0;
+}
+.title-input{min-width:0;width:100%}
+.today-btn{
+  max-width:126px;
+  padding-left:10px;
+  padding-right:10px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.tip,.help{
+  width:100%;
+  max-width:100%;
+  overflow-wrap:anywhere;
+  word-break:break-word;
+}
+.tip{margin-bottom:8px}
+.help{margin-bottom:8px}
+
+.toolbar{
+  gap:8px;
+  margin-top:6px;
+  margin-bottom:8px;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+}
+.toolbar-secondary{
+  order:1;
+  display:flex;
+  gap:8px;
+  width:100%;
+  min-width:0;
+}
+.toolbar-secondary .toolbtn{
+  min-height:42px;
+  min-width:0;
+  flex:1 1 0;
+  padding:8px 6px;
+  font-size:15px;
+}
+
+.toolbar-primary{
+  order:2;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  width:100%;
+  min-width:0;
+}
+.level-group{
+  width:100%;
+  min-width:0;
+  flex:0 0 auto;
+}
+.level-group .toolbtn{
+  min-width:0;
+  min-height:48px;
+  flex:1 1 0;
+  padding:8px 4px;
+  font-size:20px;
+}
+.level-group .toolbtn[data-level="0"]{font-size:16px}
+.no-marker-btn{
+  width:100%;
+  min-width:0;
+  min-height:42px;
+  padding:8px 10px;
+  font-size:15px;
+  white-space:nowrap;
+}
+
+.toolbar-bottom .toolbar-primary{order:1}
+.toolbar-bottom .toolbar-secondary{order:2}
+
+.editor{
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  min-height:420px;
+  padding:12px;
+  overflow-x:hidden;
+}
+.actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  width:100%;
+}
+.actions .action{
+  flex:1 1 140px;
+  min-width:0;
+}
+}
 .main{grid-template-columns:1fr}
 .pane{padding:16px 14px}
 .pane+.pane{border-left:0;border-top:1px solid #e8e9ec}
@@ -753,7 +861,7 @@ document.getElementById('todayTitleBtn').addEventListener('mousedown',e=>{
 });
 
 
-const STORAGE_KEY='stageHandoverEditorState_v19';
+const STORAGE_KEY='stageHandoverEditorState_v20';
 let isRestoring=false;
 let saveTimer=null;
 
@@ -784,7 +892,7 @@ function saveStateNow(){
   if(isRestoring)return;
   try{
     localStorage.setItem(STORAGE_KEY,JSON.stringify({
-      version:19,
+      version:20,
       title:titleInput.value,
       rows:dataRows(),
       savedAt:new Date().toISOString()
@@ -990,7 +1098,7 @@ function backupFilename(){
 function exportBackup(){
   const state={
     app:'stage-handover-editor',
-    version:19,
+    version:20,
     title:titleInput.value,
     rows:dataRows(),
     savedAt:new Date().toISOString()
