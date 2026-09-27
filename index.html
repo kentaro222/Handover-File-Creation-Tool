@@ -3,15 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>舞台申し送り Word作成</title>
+<title>舞台申し送りWord作成v2.0</title>
 <style>
 :root{font-family:"BIZ UDゴシック","BIZ UDGothic","Yu Gothic",sans-serif;color:#111;background:#f4f5f7}
 *{box-sizing:border-box}
 body{margin:0;padding:20px}
 .app{max-width:1050px;margin:0 auto;background:#fff;border:1px solid #d8dbe0;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.06);overflow:hidden}
 .head{padding:20px 24px 13px;border-bottom:1px solid #e8e9ec}
+.head-row{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.reset-top{background:#eceef1;color:#222;white-space:nowrap}
+.help-details{font-size:13px;margin:0 0 12px}
+.help-details summary{cursor:pointer;color:#444;font-weight:700;padding:5px 0}
+.help-content{padding:4px 12px 8px;background:#f7f7f8;border-radius:8px;color:#555;line-height:1.65}
+.help-content p{margin:6px 0}
 .head h1{font-size:20px;margin:0 0 5px}
-.head .sub{font-size:13px;color:#666}
 .main{display:grid;grid-template-columns:1.05fr .95fr}
 .pane{padding:20px 24px}
 .pane+.pane{border-left:1px solid #e8e9ec}
@@ -65,6 +70,8 @@ body{margin:0;padding:20px}
 .tip{background:#f7f7f8;border:1px solid #e1e2e5;border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:12px;line-height:1.65;color:#555}
 kbd{font:11px inherit;border:1px solid #c8cbd0;border-bottom-width:2px;border-radius:4px;padding:1px 5px;background:#fff}
 @media(max-width:820px){
+.head-row{align-items:flex-start}
+.head{padding:14px 12px 10px}
 html,body{max-width:100%;overflow-x:hidden}
 body{padding:6px}
 .app{width:100%;max-width:100%;margin:0;overflow:hidden}
@@ -242,8 +249,10 @@ body{padding:6px}
 <body>
 <div class="app">
   <div class="head">
-    <h1>舞台申し送り Word作成</h1>
-    <div class="sub">Wordの箇条書き設定を触らず、文章だけ入力するためのエディタ</div>
+    <div class="head-row">
+      <div><h1>舞台申し送りWord作成v2.0</h1></div>
+      <button class="action reset-top" id="resetBtn" type="button">リセット</button>
+    </div>
   </div>
   <div class="main">
     <section class="pane">
@@ -254,14 +263,14 @@ body{padding:6px}
       </div>
 
       <div class="label">本文</div>
-      <div class="tip">
-        <b>基本操作：</b>
-        最初は文章入力欄の左上付近をクリックしてカーソルを出してください。　
-        <kbd>Enter</kbd> 第0階層・記号なしで改行　
-        行頭で <kbd>Backspace</kbd> 前の行へ戻る
-      </div>
-
-      <div class="help">箇条書きは「￭」「￮」「✦」の3種類です。貼り付け時は「、」「、、」「、、、」を箇条書きとして解釈します。「、。」「、、。」「、、、。」は、それぞれ同じインデント位置のまま記号なしとして解釈します。直接入力した「、」はそのまま文字として残ります。「、形式でコピー」で同じ記法に戻せます。記号なしのインデント行は「」で表します。複数行を貼り付けた場合は自動で別行に分かれます。「本文」はインデントなしです。Enterは第0階層の記号なし行に戻ります。編集内容はこのブラウザ内に自動保存されます。「バックアップ」は別ファイルとして保存できます。</div>
+      <details class="help-details">
+        <summary>使い方</summary>
+        <div class="help-content">
+          <p>行を選んで「本文」または記号ボタンを押すと、行の種類を変更できます。記号なしのインデント行は「記号を消す」で作成します。</p>
+          <p>貼り付けでは、行頭の「、」「、、」「、、、」を箇条書きとして解釈します。「、。」「、、。」「、、、。」は同じ階層の記号なし行です。直接入力した読点は通常の文字として扱います。</p>
+          <p>「、形式でコピー」で本文をテキストとしてコピーできます。Enterを押すと、記号なしの本文行が追加されます。入力内容はこのブラウザに自動保存されます。</p>
+        </div>
+      </details>
 
       <div class="toolbar">
         <div class="toolbar-primary">
@@ -302,11 +311,7 @@ body{padding:6px}
         <button class="action primary" id="downloadBtn">Wordで保存</button>
         <button class="action secondary" id="copyDotTextBtn">、形式でコピー</button>
         <button class="action secondary" id="importBtn">Wordを開く</button>
-        <button class="action secondary" id="backupBtn">バックアップ</button>
-        <button class="action secondary" id="restoreBtn">復元</button>
-        <button class="action secondary" id="resetBtn">リセット</button>
         <input id="wordFileInput" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
-        <input id="backupFileInput" type="file" accept=".json,application/json" hidden>
       </div>
     </section>
 
@@ -928,12 +933,13 @@ function restoreState(){
 
 function resetAll(){
   if(!confirm('編集内容と、このブラウザに保存された下書きを消して初期状態に戻しますか？'))return;
-  localStorage.removeItem(STORAGE_KEY);
+  clearTimeout(saveTimer);
   isRestoring=true;
   titleInput.value=todayTitle();
   resetEditor();
-  isRestoring=false;
   render();
+  localStorage.removeItem(STORAGE_KEY);
+  isRestoring=false;
 }
 
 function localName(el){ return el.localName || el.nodeName.split(':').pop(); }
@@ -1089,58 +1095,6 @@ async function copyDotText(){
 }
 
 document.getElementById('copyDotTextBtn').onclick=copyDotText;
-
-function backupFilename(){
-  const d=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
-  const o={}; d.forEach(x=>o[x.type]=x.value);
-  return `${o.year}${o.month}${o.day}_舞台申し送りバックアップ.json`;
-}
-
-function exportBackup(){
-  const state={
-    app:'stage-handover-editor',
-    version:21,
-    title:titleInput.value,
-    rows:dataRows(),
-    savedAt:new Date().toISOString()
-  };
-  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json;charset=utf-8'});
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  a.download=backupFilename();
-  document.body.appendChild(a);
-  a.click();
-  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);
-}
-
-async function restoreBackup(file){
-  try{
-    const raw=await file.text();
-    const st=JSON.parse(raw);
-    if(!st || st.app!=='stage-handover-editor' || !Array.isArray(st.rows)){
-      throw new Error('このアプリのバックアップ形式ではありません');
-    }
-    isRestoring=true;
-    titleInput.value=st.title||todayTitle();
-    setRows(st.rows);
-    render();
-    isRestoring=false;
-    saveStateNow();
-    alert('バックアップを復元しました。');
-  }catch(err){
-    console.error(err);
-    isRestoring=false;
-    alert('バックアップを復元できませんでした。');
-  }
-}
-
-document.getElementById('backupBtn').onclick=exportBackup;
-document.getElementById('restoreBtn').onclick=()=>document.getElementById('backupFileInput').click();
-document.getElementById('backupFileInput').addEventListener('change',async e=>{
-  const f=e.target.files && e.target.files[0];
-  if(f) await restoreBackup(f);
-  e.target.value='';
-});
 
 document.getElementById('importBtn').onclick=()=>document.getElementById('wordFileInput').click();
 document.getElementById('wordFileInput').addEventListener('change',async e=>{
